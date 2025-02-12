@@ -183,16 +183,21 @@ Multivariant Normal/Gaussian Distribution
 
 
 Formalization:
+
 $$
 f(x_{1},\dots,x_{k})= \frac{e^{ -1/2 (\vec{x}-\vec{\mu})^T\Sigma^{-1}(\vec{x}-\vec{\mu})}}{\sqrt{ (2\pi)^k\lvert \Sigma \rvert  }}
 $$
+
 Where,
+
 $$
 (\vec{x}-\vec{\mu})^T\Sigma^{-1}(\vec{x}-\vec{\mu})
 $$
+
 is proportional to the *Mahalanobis* distance: Distance between $x$ and $\mu$. 
 
 For bivariate normal dist, mean & covariance matrix:
+
 $$
 \vec{\mu}=\begin{pmatrix}
 \mu_{x} \\
@@ -202,14 +207,18 @@ $$
 \rho\sigma_{x}\sigma_{y} & \sigma^{2}_{y}
 \end{pmatrix}
 $$
+
 Variational AE assumes that all dimensions are independent i.e. $\rho=0$, then:
+
 $$
 \Sigma=\begin{pmatrix}
 \sigma^{2}_{x} & 0 \\
 0 & \sigma^{2}_{y}
 \end{pmatrix}
 $$
+
 Encoder maps each input to a mean vector and a variance vector in the latent space. 
+
 $$
 \vec{\mu}=\begin{pmatrix}
 \mu_{x} \\
@@ -219,17 +228,21 @@ $$
 \sigma^{2}_{y}
 \end{pmatrix}
 $$
+
 ### Encoding data into a point in a latent space
 
 $$
 z=\vec{\mu}+\Sigma\epsilon
 $$
+
 $z$ is a point in the latent space.
 $\epsilon$ is a sample point from the standard normal distribution.
 However, need both positive and negative values, so:
+
 $$
 \Sigma=e^{ \frac{\log{\vec{\sigma}^{2}}}{2} }
 $$
+
 Log can take any value in $(-\infty, \infty)$
 
 ### Why Use Multivariate Distribution
@@ -244,23 +257,28 @@ Log can take any value in $(-\infty, \infty)$
 ### AE to VAE: Improving Loss Function
 
 Loss function for vanilla AE: RMS error. Training goal is minimizing difference between original and reconstructed image.
+
 $$
 LOSS=RMSE
 $$
 
 To move to variational autoencoder, must add *Kullback-Leibler Divergence* to loss function:
+
 $$
 LOSS=RMSE+KL
 $$
+
 $KL=$ Difference between normal distribution (mean vector, log variance vector) from standard normal distribution.
 - Measures the difference between two probability distributions.
 - **Note:** it is not a *distance*
 	- $KL$ divergence isn't symmetric
 	- $KL(A,B)\neq KL(B,A)$
 - Can be given in "closed form" with normal distributions
-$$
-D_{KL}(N(\mu,\sigma)\lvert  \rvert N(0,1))=\frac{1}{2} \Sigma(1+\log(\sigma^{2})-\mu^{2}-\sigma^{2})
-$$
+
+$$ 
+D_{KL}(N(\mu,\sigma)|| N(0,1))=\frac{1}{2} \Sigma(1+\log(\sigma^{2})-\mu^{2}-\sigma^{2})
+$$ 
+
 $N(\mu,\sigma)$ is the normal distribution with mean and variance vectors
 $N(0,1)$ is the standard normal distribution.
 
@@ -277,6 +295,7 @@ What does the $KL$ loss term do?
 $$
 LOSS = \alpha \cdot RMSE+KL
 $$
+
 $\alpha {\in}\mathbb{R}$ if too large $KL$ becomes insignificant and causes same issue as AE, if too small, poorly reconstructed images due to $KL$ being too significant.
 
 $\alpha$ can be treated as a hyper-parameter to optimize.
