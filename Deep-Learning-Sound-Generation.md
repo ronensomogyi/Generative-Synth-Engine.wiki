@@ -153,3 +153,130 @@ Inputs compressed/encoded down to point in a 2D latent space, decoder takes the 
 Cut out the input/encoding layers, sample a new point in the latent space, hopefully the decoder generates a spectrogram that makes sense.
 
 ![Screenshot 2025-02-11 at 10 05 45 PM](https://github.com/user-attachments/assets/3df45ab7-b432-450c-8765-a4e86c2838c0)
+
+
+
+### Issues with Vanilla Autoencoder
+- Latent space plot isn't symmetrical around the origin.
+- Some labels are represented over small areas, others over large ones.
+- Discontinuities in the latent space
+
+### From Vanilla AE to Variational AE
+
+- Modify Encoder Component
+- Modify Loss function
+
+### Encoder Mapping: AE vs VAE
+
+Autoencoder:
+- Map sample to a point in latent space 
+Variational Autoencoder:
+- Map sample to a multivariate normal distribution in latent space
+
+
+### Improving the Encoder
+
+Multivariant Normal/Gaussian Distribution
+
+
+<img width="634" alt="Screenshot 2025-02-12 at 12 28 53 PM" src="https://github.com/user-attachments/assets/b1cd97ce-8dad-4ca8-8748-02b2c10e17c0" />
+
+
+Formalization:
+$$
+f(x_{1},\dots,x_{k})= \frac{e^{ -1/2 (\vec{x}-\vec{\mu})^T\Sigma^{-1}(\vec{x}-\vec{\mu})}}{\sqrt{ (2\pi)^k\lvert \Sigma \rvert  }}
+$$
+Where,
+$$
+(\vec{x}-\vec{\mu})^T\Sigma^{-1}(\vec{x}-\vec{\mu})
+$$
+is proportional to the *Mahalanobis* distance: Distance between $x$ and $\mu$. 
+
+For bivariate normal dist, mean & covariance matrix:
+$$
+\vec{\mu}=\begin{pmatrix}
+\mu_{x} \\
+\mu_{y}
+\end{pmatrix}, \Sigma=\begin{pmatrix}
+\sigma^{2}_{x} & \rho\sigma_{x}\sigma_{y} \\
+\rho\sigma_{x}\sigma_{y} & \sigma^{2}_{y}
+\end{pmatrix}
+$$
+Variational AE assumes that all dimensions are independent i.e. $\rho=0$, then:
+$$
+\Sigma=\begin{pmatrix}
+\sigma^{2}_{x} & 0 \\
+0 & \sigma^{2}_{y}
+\end{pmatrix}
+$$
+Encoder maps each input to a mean vector and a variance vector in the latent space. 
+$$
+\vec{\mu}=\begin{pmatrix}
+\mu_{x} \\
+\mu_{y}
+\end{pmatrix},\vec{\sigma}^{2}=\begin{pmatrix}
+\sigma^{2}_{x} \\
+\sigma^{2}_{y}
+\end{pmatrix}
+$$
+### Encoding data into a point in a latent space
+
+$$
+z=\vec{\mu}+\Sigma\epsilon
+$$
+$z$ is a point in the latent space.
+$\epsilon$ is a sample point from the standard normal distribution.
+However, need both positive and negative values, so:
+$$
+\Sigma=e^{ \frac{\log{\vec{\sigma}^{2}}}{2} }
+$$
+Log can take any value in $(-\infty, \infty)$
+
+### Why Use Multivariate Distribution
+
+- With vanilla AE there are discontinuities in the latent space, therefore some generated images will be poor if empty region sample selected.
+- Were sampling a random point around the mean value
+- Points in the same area produce very similar images when decoded.
+- Reconstruction loss is small
+- VAE ensures quasi-continuous latent space.
+- Can sample any point in the latent space, expecting the decoder to create well formed outputs.
+
+### AE to VAE: Improving Loss Function
+
+Loss function for vanilla AE: RMS error. Training goal is minimizing difference between original and reconstructed image.
+$$
+LOSS=RMSE
+$$
+
+To move to variational autoencoder, must add *Kullback-Leibler Divergence* to loss function:
+$$
+LOSS=RMSE+KL
+$$
+$KL=$ Difference between normal distribution (mean vector, log variance vector) from standard normal distribution.
+- Measures the difference between two probability distributions.
+- **Note:** it is not a *distance*
+	- $KL$ divergence isn't symmetric
+	- $KL(A,B)\neq KL(B,A)$
+- Can be given in "closed form" with normal distributions
+$$
+D_{KL}(N(\mu,\sigma)\lvert  \rvert N(0,1))=\frac{1}{2} \Sigma(1+\log(\sigma^{2})-\mu^{2}-\sigma^{2})
+$$
+$N(\mu,\sigma)$ is the normal distribution with mean and variance vectors
+$N(0,1)$ is the standard normal distribution.
+
+$\Sigma:$Sum across all dimensions of the latent space. 
+
+What does the $KL$ loss term do?
+- Penalize observations where mean and log variance vectors differ significantly from the parameters of a standard normal distribution (mean vector 0 and log variance 0)
+- i.e. pull back a normal distribution towards a standard normal distribution.
+- Promotes symmetry around the origin of latent space.
+- Decreases chance of large gaps between clusters of points.
+
+### Weighting the Loss Term
+
+$$
+LOSS = \alpha \cdot RMSE+KL
+$$
+$\alpha {\in}\mathbb{R}$ if too large $KL$ becomes insignificant and causes same issue as AE, if too small, poorly reconstructed images due to $KL$ being too significant.
+
+$\alpha$ can be treated as a hyper-parameter to optimize.
