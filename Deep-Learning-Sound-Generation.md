@@ -115,7 +115,7 @@ RMS used to identify the error.
 	- Regularization term will help avoid overfitting.
 
 $$
-\color{blue}{E(x,\hat{x})} \color{black}+\color{orange}\text{regularization}
+\color{blue}{E(x,\hat{x})} \color{white}+\color{orange}\text{regularization}
 $$
 
 ### Deep Autoencoder
