@@ -1,1 +1,3 @@
-[source](https://www.youtube.com/watch?v=pwV8K9wXY2E&ab_channel=ValerioVelardo-TheSoundofAI)
+Place for Documentation, Notes, resources etc
+
+Collaborative overleaf link [here.]() (havent added it yet)
